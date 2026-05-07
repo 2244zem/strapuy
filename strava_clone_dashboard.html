@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StrideX - Activity Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --orange: #FC4C02;
+    --orange-dark: #E03D00;
+    --dark: #0A0A0A;
+    --darker: #050505;
+    --card: #141414;
+    --card2: #1A1A1A;
+    --border: rgba(255,255,255,0.08);
+    --text: #FFFFFF;
+    --muted: #888;
+    --muted2: #555;
+    --green: #2ECC71;
+    --blue: #3498DB;
+    --yellow: #F39C12;
+  }
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--orange);
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: #fff; }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: all 0.2s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255,255,255,0.08); }
+  .nav-links a.active { color: var(--orange); background: rgba(252,76,2,0.1); }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-record {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-record:hover { background: var(--orange-dark); transform: translateY(-1px); }
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange) 0%, #FF8C42 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 300px;
+    gap: 0;
+    max-width: 1280px;
+    margin: 0 auto;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+  }
+  .sidebar-section { margin-bottom: 28px; }
+  .sidebar-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted2);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding: 0 8px;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .sidebar-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .sidebar-item.active { background: rgba(252,76,2,0.12); color: var(--orange); }
+  .sidebar-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-item .badge {
+    margin-left: auto;
+    background: var(--orange);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  /* STATS ROW */
+  .stats-mini {
+    background: rgba(252,76,2,0.08);
+    border: 1px solid rgba(252,76,2,0.2);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+  .stats-mini-title {
+    font-size: 11px;
+    color: var(--orange);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .stats-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats-mini-item { }
+  .stats-mini-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+  .stats-mini-lbl {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* MAIN FEED */
+  .main { padding: 24px; overflow-y: auto; }
+  
+  /* HERO STATS */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .stat-card:hover { border-color: rgba(252,76,2,0.3); transform: translateY(-2px); }
+  .stat-card-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-size: 18px;
+  }
+  .stat-card-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-card-label { font-size: 12px; color: var(--muted); }
+  .stat-card-change {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .up { color: var(--green); }
+  .down { color: #E74C3C; }
+
+  /* WEEK CHART */
+  .week-chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .card-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pill-tabs {
+    display: flex;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .pill-tab {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+    border: none;
+    background: none;
+  }
+  .pill-tab.active { background: var(--orange); color: #fff; }
+  .pill-tab:hover:not(.active) { color: #fff; }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 120px;
+  }
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+  }
+  .bar-inner {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    cursor: pointer;
+    position: relative;
+  }
+  .bar:hover { opacity: 0.85; }
+  .bar-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .bar-val {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  /* ACTIVITY FEED */
+  .feed-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .activity-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .activity-card:hover { border-color: rgba(255,255,255,0.15); }
+  .activity-header {
+    padding: 16px 18px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .act-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .act-info { flex: 1; }
+  .act-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .act-meta { font-size: 12px; color: var(--muted); }
+  .act-type-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(252,76,2,0.12);
+    color: var(--orange);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .activity-title {
+    padding: 0 18px 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  /* MAP AREA */
+  .map-area {
+    margin: 0 18px 12px;
+    height: 160px;
+    background: #0D1B2A;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .map-area:hover .map-overlay { opacity: 1; }
+  .map-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* ROUTE SVG */
+  .route-svg { width: 100%; height: 100%; }
+
+  /* ACTIVITY STATS */
+  .act-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+  .act-stat { }
+  .act-stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+  }
+  .act-stat-lbl {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .act-actions {
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .act-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Barlow', sans-serif;
+  }
+  .act-btn:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .act-btn.liked { color: var(--orange); }
+  .act-btn svg { width: 16px; height: 16px; }
+  .kudos-count { margin-left: 2px; }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    border-left: 1px solid var(--border);
+    padding: 24px 16px;
+    overflow-y: auto;
+  }
+  .panel-section { margin-bottom: 24px; }
+  .panel-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+  }
+
+  /* CHALLENGE CARDS */
+  .challenge-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .challenge-card:hover { border-color: rgba(252,76,2,0.3); }
+  .challenge-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .challenge-info { flex: 1; }
+  .challenge-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .challenge-progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 3px;
+  }
+  .challenge-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--orange);
+    transition: width 1s ease;
+  }
+  .challenge-pct { font-size: 11px; color: var(--muted); }
+
+  /* LEADERBOARD */
+  .lb-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+  }
+  .lb-item:hover { background: rgba(255,255,255,0.04); }
+  .lb-item.me { background: rgba(252,76,2,0.08); }
+  .lb-rank {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    width: 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .lb-rank.gold { color: #F39C12; }
+  .lb-rank.silver { color: #95A5A6; }
+  .lb-rank.bronze { color: #CD6133; }
+  .lb-av {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .lb-name { flex: 1; font-size: 13px; font-weight: 500; }
+  .lb-dist {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--orange);
+  }
+
+  /* UPCOMING */
+  .upcoming-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .upcoming-date {
+    background: var(--orange);
+    color: #fff;
+    border-radius: 8px;
+    padding: 4px 8px;
+    text-align: center;
+    min-width: 40px;
+    flex-shrink: 0;
+  }
+  .upcoming-day {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .upcoming-month { font-size: 10px; font-weight: 600; text-transform: uppercase; }
+  .upcoming-info { flex: 1; }
+  .upcoming-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .upcoming-sub { font-size: 11px; color: var(--muted); }
+
+  /* SEGMENT KOM */
+  .kom-card {
+    background: linear-gradient(135deg, rgba(252,76,2,0.15) 0%, rgba(252,76,2,0.05) 100%);
+    border: 1px solid rgba(252,76,2,0.25);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .kom-card:hover { border-color: rgba(252,76,2,0.5); }
+  .kom-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .kom-label {
+    background: var(--orange);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .kom-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .kom-stats { display: flex; gap: 14px; }
+  .kom-stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .kom-stat-lbl { font-size: 10px; color: var(--muted); }
+
+  /* SCROLL STYLES */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">Stride<span>X</span></div>
+  <ul class="nav-links">
+    <li><a class="active" onclick="setPage('dashboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Dashboard
+    </a></li>
+    <li><a onclick="setPage('training')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      Training
+    </a></li>
+    <li><a onclick="setPage('explore')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Explore
+    </a></li>
+    <li><a onclick="setPage('clubs')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clubs
+    </a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-record" onclick="showRecord()">+ Record</button>
+    <div class="avatar">AR</div>
+  </div>
+</nav>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">My Profile</div>
+      <div class="sidebar-item active">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        Andi Ramadhan
+      </div>
+      <div class="sidebar-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        My Stats
+      </div>
+      <div class="sidebar-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        My Routes
+      </div>
+      <div class="sidebar-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        Achievements
+        <span class="badge">3</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Activity</div>
+      <div class="sidebar-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        Training Log
+      </div>
+      <div class="sidebar-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Segments
+      </div>
+      <div class="sidebar-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Race Results
+      </div>
+    </div>
+
+    <div class="stats-mini">
+      <div class="stats-mini-title">📅 This Month</div>
+      <div class="stats-mini-grid">
+        <div class="stats-mini-item">
+          <div class="stats-mini-val">147<span style="font-size:13px;color:var(--muted)">km</span></div>
+          <div class="stats-mini-lbl">Distance</div>
+        </div>
+        <div class="stats-mini-item">
+          <div class="stats-mini-val">12</div>
+          <div class="stats-mini-lbl">Activities</div>
+        </div>
+        <div class="stats-mini-item">
+          <div class="stats-mini-val">9<span style="font-size:13px;color:var(--muted)">h</span></div>
+          <div class="stats-mini-lbl">Time</div>
+        </div>
+        <div class="stats-mini-item">
+          <div class="stats-mini-val">2.1<span style="font-size:13px;color:var(--muted)">k</span></div>
+          <div class="stats-mini-lbl">Elevation</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- HERO STATS -->
+    <div class="hero-stats">
+      <div class="stat-card" onclick="animateStat(this)">
+        <div class="stat-card-icon" style="background:rgba(252,76,2,0.15)">🏃</div>
+        <div class="stat-card-val" style="color:var(--orange)">147.3</div>
+        <div class="stat-card-label">km this month</div>
+        <div class="stat-card-change up">▲ 23% vs last month</div>
+      </div>
+      <div class="stat-card" onclick="animateStat(this)">
+        <div class="stat-card-icon" style="background:rgba(52,152,219,0.15)">⚡</div>
+        <div class="stat-card-val" style="color:var(--blue)">5:12</div>
+        <div class="stat-card-label">avg pace /km</div>
+        <div class="stat-card-change up">▲ 8 sec faster</div>
+      </div>
+      <div class="stat-card" onclick="animateStat(this)">
+        <div class="stat-card-icon" style="background:rgba(46,204,113,0.15)">🔥</div>
+        <div class="stat-card-val" style="color:var(--green)">8,420</div>
+        <div class="stat-card-label">calories burned</div>
+        <div class="stat-card-change up">▲ 12% vs avg</div>
+      </div>
+      <div class="stat-card" onclick="animateStat(this)">
+        <div class="stat-card-icon" style="background:rgba(243,156,18,0.15)">⛰️</div>
+        <div class="stat-card-val" style="color:var(--yellow)">2,140</div>
+        <div class="stat-card-label">m elevation gain</div>
+        <div class="stat-card-change down">▼ 5% vs last month</div>
+      </div>
+    </div>
+
+    <!-- WEEK CHART -->
+    <div class="week-chart-card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Weekly Distance</div>
+          <div class="card-subtitle">May 2025 · 147.3 km total</div>
+        </div>
+        <div class="pill-tabs">
+          <button class="pill-tab active" onclick="switchChart(this, 'week')">Week</button>
+          <button class="pill-tab" onclick="switchChart(this, 'month')">Month</button>
+          <button class="pill-tab" onclick="switchChart(this, 'year')">Year</button>
+        </div>
+      </div>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+
+    <!-- ACTIVITY FEED -->
+    <div class="feed-title">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20" height="20"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Activity Feed
+    </div>
+
+    <!-- ACTIVITY 1 -->
+    <div class="activity-card">
+      <div class="activity-header">
+        <div class="act-avatar" style="background:linear-gradient(135deg,#FC4C02,#FF8C42)">AR</div>
+        <div class="act-info">
+          <div class="act-name">Andi Ramadhan</div>
+          <div class="act-meta">Today at 05:42 AM · Bandung, ID</div>
+        </div>
+        <div class="act-type-badge">🏃 Run</div>
+      </div>
+      <div class="activity-title">Morning Grind — Dago Hill</div>
+
+      <div class="map-area" onclick="expandMap(1)">
+        <svg class="route-svg" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="160" fill="#0D1B2A"/>
+          <!-- Grid lines -->
+          <g stroke="#1A2A3A" stroke-width="0.5">
+            <line x1="0" y1="32" x2="400" y2="32"/>
+            <line x1="0" y1="64" x2="400" y2="64"/>
+            <line x1="0" y1="96" x2="400" y2="96"/>
+            <line x1="0" y1="128" x2="400" y2="128"/>
+            <line x1="80" y1="0" x2="80" y2="160"/>
+            <line x1="160" y1="0" x2="160" y2="160"/>
+            <line x1="240" y1="0" x2="240" y2="160"/>
+            <line x1="320" y1="0" x2="320" y2="160"/>
+          </g>
+          <!-- Route shadow -->
+          <path d="M 40 120 C 70 110, 90 90, 120 75 C 140 65, 160 55, 190 50 C 210 46, 230 52, 250 60 C 270 68, 285 80, 300 85 C 320 92, 340 88, 370 75" fill="none" stroke="rgba(252,76,2,0.3)" stroke-width="8" stroke-linecap="round"/>
+          <!-- Route main -->
+          <path d="M 40 120 C 70 110, 90 90, 120 75 C 140 65, 160 55, 190 50 C 210 46, 230 52, 250 60 C 270 68, 285 80, 300 85 C 320 92, 340 88, 370 75" fill="none" stroke="#FC4C02" stroke-width="3" stroke-linecap="round"/>
+          <!-- Start -->
+          <circle cx="40" cy="120" r="6" fill="#FC4C02"/>
+          <circle cx="40" cy="120" r="10" fill="none" stroke="rgba(252,76,2,0.4)" stroke-width="2"/>
+          <!-- End / Summit -->
+          <circle cx="370" cy="75" r="6" fill="#2ECC71"/>
+          <circle cx="370" cy="75" r="10" fill="none" stroke="rgba(46,204,113,0.4)" stroke-width="2"/>
+          <!-- Elevation profile hint -->
+          <text x="12" y="155" fill="#2A4A6A" font-size="9" font-family="monospace">BANDUNG TRAIL</text>
+          <text x="330" y="15" fill="#2A4A6A" font-size="9" font-family="monospace">▲ 485m</text>
+        </svg>
+        <div class="map-overlay">🗺 View Full Map</div>
+      </div>
+
+      <div class="act-stats">
+        <div class="act-stat">
+          <div class="act-stat-val">12.4<small style="font-size:12px;color:var(--muted)">km</small></div>
+          <div class="act-stat-lbl">Distance</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">4:58<small style="font-size:12px;color:var(--muted)">/km</small></div>
+          <div class="act-stat-lbl">Avg Pace</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">1:01:36</div>
+          <div class="act-stat-lbl">Moving Time</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">485<small style="font-size:12px;color:var(--muted)">m</small></div>
+          <div class="act-stat-lbl">Elevation</div>
+        </div>
+      </div>
+
+      <div class="act-actions">
+        <button class="act-btn liked" id="kudosBtn1" onclick="giveKudos(1)">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Kudos <span class="kudos-count" id="k1">34</span>
+        </button>
+        <button class="act-btn" onclick="openComments()">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          8
+        </button>
+        <button class="act-btn" style="margin-left:auto">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Share
+        </button>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 2 -->
+    <div class="activity-card">
+      <div class="activity-header">
+        <div class="act-avatar" style="background:linear-gradient(135deg,#3498DB,#5DADE2)">BW</div>
+        <div class="act-info">
+          <div class="act-name">Budi Wijaya</div>
+          <div class="act-meta">Yesterday at 06:15 AM · Jakarta, ID</div>
+        </div>
+        <div class="act-type-badge" style="background:rgba(52,152,219,0.12);color:var(--blue)">🚴 Ride</div>
+      </div>
+      <div class="activity-title">Puncak Loop — Weekend Warrior</div>
+
+      <div class="map-area" onclick="expandMap(2)">
+        <svg class="route-svg" viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="160" fill="#0D1B2A"/>
+          <g stroke="#1A2A3A" stroke-width="0.5">
+            <line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="80" x2="400" y2="80"/><line x1="0" y1="120" x2="400" y2="120"/>
+            <line x1="100" y1="0" x2="100" y2="160"/><line x1="200" y1="0" x2="200" y2="160"/><line x1="300" y1="0" x2="300" y2="160"/>
+          </g>
+          <path d="M 30 100 Q 80 80, 120 60 Q 160 40, 200 35 Q 240 30, 270 45 Q 300 60, 320 80 Q 340 100, 360 95 Q 380 90, 370 100" fill="none" stroke="rgba(52,152,219,0.3)" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 30 100 Q 80 80, 120 60 Q 160 40, 200 35 Q 240 30, 270 45 Q 300 60, 320 80 Q 340 100, 360 95 Q 380 90, 370 100" fill="none" stroke="#3498DB" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="30" cy="100" r="6" fill="#3498DB"/>
+          <circle cx="370" cy="100" r="6" fill="#3498DB"/>
+          <circle cx="200" cy="35" r="5" fill="#F39C12"/>
+          <text x="180" y="28" fill="#F39C12" font-size="9" font-family="sans-serif">SUMMIT</text>
+          <text x="12" y="155" fill="#2A4A6A" font-size="9" font-family="monospace">PUNCAK CIRCUIT</text>
+        </svg>
+        <div class="map-overlay">🗺 View Full Map</div>
+      </div>
+
+      <div class="act-stats">
+        <div class="act-stat">
+          <div class="act-stat-val">87.2<small style="font-size:12px;color:var(--muted)">km</small></div>
+          <div class="act-stat-lbl">Distance</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">28.4<small style="font-size:12px;color:var(--muted)">kph</small></div>
+          <div class="act-stat-lbl">Avg Speed</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">3:04:12</div>
+          <div class="act-stat-lbl">Moving Time</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">1,820<small style="font-size:12px;color:var(--muted)">m</small></div>
+          <div class="act-stat-lbl">Elevation</div>
+        </div>
+      </div>
+
+      <div class="act-actions">
+        <button class="act-btn" id="kudosBtn2" onclick="giveKudos(2)">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Kudos <span class="kudos-count" id="k2">56</span>
+        </button>
+        <button class="act-btn" onclick="openComments()">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          14
+        </button>
+        <button class="act-btn" style="margin-left:auto">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Share
+        </button>
+      </div>
+    </div>
+
+    <!-- ACTIVITY 3 - Swim -->
+    <div class="activity-card">
+      <div class="activity-header">
+        <div class="act-avatar" style="background:linear-gradient(135deg,#1ABC9C,#48C9B0)">DS</div>
+        <div class="act-info">
+          <div class="act-name">Dewi Susanti</div>
+          <div class="act-meta">2 days ago · 07:00 AM · Bandung, ID</div>
+        </div>
+        <div class="act-type-badge" style="background:rgba(26,188,156,0.12);color:#1ABC9C">🏊 Swim</div>
+      </div>
+      <div class="activity-title">Pool Laps — Tiredness? Never Heard Of It</div>
+      <div class="act-stats" style="border-top:none;padding-top:0">
+        <div class="act-stat">
+          <div class="act-stat-val">3.2<small style="font-size:12px;color:var(--muted)">km</small></div>
+          <div class="act-stat-lbl">Distance</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">1:45</div>
+          <div class="act-stat-lbl">Pace/100m</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">56:20</div>
+          <div class="act-stat-lbl">Duration</div>
+        </div>
+        <div class="act-stat">
+          <div class="act-stat-val">64</div>
+          <div class="act-stat-lbl">Laps</div>
+        </div>
+      </div>
+      <div class="act-actions">
+        <button class="act-btn" id="kudosBtn3" onclick="giveKudos(3)">
+          <svg fill="currentColor" viewBox="0 0 24 24"><path d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Kudos <span class="kudos-count" id="k3">22</span>
+        </button>
+        <button class="act-btn" onclick="openComments()">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          5
+        </button>
+        <button class="act-btn" style="margin-left:auto">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Share
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+
+    <!-- CHALLENGES -->
+    <div class="panel-section">
+      <div class="panel-title">🏆 Challenges</div>
+      <div class="challenge-card">
+        <div class="challenge-icon" style="background:rgba(252,76,2,0.12)">🏃</div>
+        <div class="challenge-info">
+          <div class="challenge-name">May Running — 200km</div>
+          <div class="challenge-progress-bar">
+            <div class="challenge-fill" style="width:73%"></div>
+          </div>
+          <div class="challenge-pct">147.3 / 200 km · 73%</div>
+        </div>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-icon" style="background:rgba(52,152,219,0.12)">🚴</div>
+        <div class="challenge-info">
+          <div class="challenge-name">Gran Fondo — 500km</div>
+          <div class="challenge-progress-bar">
+            <div class="challenge-fill" style="width:44%"></div>
+          </div>
+          <div class="challenge-pct">220 / 500 km · 44%</div>
+        </div>
+      </div>
+      <div class="challenge-card">
+        <div class="challenge-icon" style="background:rgba(46,204,113,0.12)">🧗</div>
+        <div class="challenge-info">
+          <div class="challenge-name">Elevation Goat — 5000m</div>
+          <div class="challenge-progress-bar">
+            <div class="challenge-fill" style="width:89%;background:var(--green)"></div>
+          </div>
+          <div class="challenge-pct">4,450 / 5,000 m · 89% ✨</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KOM -->
+    <div class="panel-section">
+      <div class="panel-title">👑 Your Segments</div>
+      <div class="kom-card">
+        <div class="kom-header">
+          <div class="kom-name">Dago Pakar Climb</div>
+          <div class="kom-label">KOM 🏆</div>
+        </div>
+        <div class="kom-stats">
+          <div>
+            <div class="kom-stat-val">2.4km</div>
+            <div class="kom-stat-lbl">Distance</div>
+          </div>
+          <div>
+            <div class="kom-stat-val">12:34</div>
+            <div class="kom-stat-lbl">Your Time</div>
+          </div>
+          <div>
+            <div class="kom-stat-val">+248m</div>
+            <div class="kom-stat-lbl">Elevation</div>
+          </div>
+        </div>
+      </div>
+      <div class="kom-card" style="background:rgba(52,152,219,0.08);border-color:rgba(52,152,219,0.2)">
+        <div class="kom-header">
+          <div class="kom-name">Lembang Sprint</div>
+          <div class="kom-label" style="background:var(--blue)">CR 🥇</div>
+        </div>
+        <div class="kom-stats">
+          <div>
+            <div class="kom-stat-val">800m</div>
+            <div class="kom-stat-lbl">Distance</div>
+          </div>
+          <div>
+            <div class="kom-stat-val">2:18</div>
+            <div class="kom-stat-lbl">Your Time</div>
+          </div>
+          <div>
+            <div class="kom-stat-val">+32m</div>
+            <div class="kom-stat-lbl">Elevation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="panel-section">
+      <div class="panel-title">📊 Club Leaderboard</div>
+      <div class="lb-item">
+        <div class="lb-rank gold">1</div>
+        <div class="lb-av" style="background:rgba(243,156,18,0.2);color:#F39C12">RH</div>
+        <div class="lb-name">Raka Hakim</div>
+        <div class="lb-dist">214 km</div>
+      </div>
+      <div class="lb-item">
+        <div class="lb-rank silver">2</div>
+        <div class="lb-av" style="background:rgba(149,165,166,0.2);color:#95A5A6">BW</div>
+        <div class="lb-name">Budi Wijaya</div>
+        <div class="lb-dist">198 km</div>
+      </div>
+      <div class="lb-item">
+        <div class="lb-rank bronze">3</div>
+        <div class="lb-av" style="background:rgba(205,97,51,0.2);color:#CD6133">DS</div>
+        <div class="lb-name">Dewi Susanti</div>
+        <div class="lb-dist">176 km</div>
+      </div>
+      <div class="lb-item me">
+        <div class="lb-rank" style="color:var(--orange)">4</div>
+        <div class="lb-av" style="background:rgba(252,76,2,0.2);color:var(--orange)">AR</div>
+        <div class="lb-name">Andi Ramadhan <span style="color:var(--muted);font-size:11px">(you)</span></div>
+        <div class="lb-dist">147 km</div>
+      </div>
+      <div class="lb-item">
+        <div class="lb-rank">5</div>
+        <div class="lb-av" style="background:rgba(255,255,255,0.08);color:var(--muted)">FP</div>
+        <div class="lb-name">Farid Putra</div>
+        <div class="lb-dist">138 km</div>
+      </div>
+    </div>
+
+    <!-- UPCOMING EVENTS -->
+    <div class="panel-section">
+      <div class="panel-title">📅 Upcoming Events</div>
+      <div class="upcoming-item">
+        <div class="upcoming-date">
+          <div class="upcoming-day">18</div>
+          <div class="upcoming-month">May</div>
+        </div>
+        <div class="upcoming-info">
+          <div class="upcoming-name">Bandung Ultra Trail</div>
+          <div class="upcoming-sub">50km · Trail Run · Rp 350k</div>
+        </div>
+      </div>
+      <div class="upcoming-item">
+        <div class="upcoming-date" style="background:var(--blue)">
+          <div class="upcoming-day">25</div>
+          <div class="upcoming-month">May</div>
+        </div>
+        <div class="upcoming-info">
+          <div class="upcoming-name">Gran Fondo Puncak</div>
+          <div class="upcoming-sub">120km · Road Cycling · Rp 280k</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+
+<script>
+// Build bar chart
+const chartData = {
+  week: [
+    {day:'Mon', val:8.2, runs:1}, {day:'Tue', val:0, runs:0},
+    {day:'Wed', val:15.4, runs:2}, {day:'Thu', val:6.8, runs:1},
+    {day:'Fri', val:0, runs:0}, {day:'Sat', val:22.1, runs:1},
+    {day:'Sun', val:12.4, runs:1}
+  ],
+  month: [
+    {day:'W1', val:38, runs:4}, {day:'W2', val:45, runs:5},
+    {day:'W3', val:29, runs:3}, {day:'W4', val:35, runs:4}
+  ],
+  year: [
+    {day:'Jan', val:112}, {day:'Feb', val:98}, {day:'Mar', val:134},
+    {day:'Apr', val:127}, {day:'May', val:147}, {day:'Jun', val:0},
+    {day:'Jul', val:0}, {day:'Aug', val:0}, {day:'Sep', val:0},
+    {day:'Oct', val:0}, {day:'Nov', val:0}, {day:'Dec', val:0}
+  ]
+};
+let currentChart = 'week';
+
+function buildChart(mode) {
+  const data = chartData[mode];
+  const max = Math.max(...data.map(d => d.val), 1);
+  const container = document.getElementById('barChart');
+  container.innerHTML = '';
+  data.forEach(item => {
+    const pct = max > 0 ? (item.val / max) * 100 : 0;
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+    group.innerHTML = `
+      <div style="font-size:10px;color:${item.val>0?'#FC4C02':'transparent'};font-weight:700;font-family:'Barlow Condensed',sans-serif;">${item.val > 0 ? item.val.toFixed(1) : ''}</div>
+      <div class="bar-inner">
+        <div class="bar" style="height:${pct}%;background:${item.val>0?'linear-gradient(180deg,#FC4C02,#c93800)':'rgba(255,255,255,0.05)'};min-height:${item.val>0?4:0}px;" title="${item.day}: ${item.val}km"></div>
+      </div>
+      <div class="bar-label">${item.day}</div>
+    `;
+    container.appendChild(group);
+  });
+}
+
+function switchChart(btn, mode) {
+  document.querySelectorAll('.pill-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  currentChart = mode;
+  buildChart(mode);
+}
+
+buildChart('week');
+
+// Kudos logic
+const kudosState = {1: true, 2: false, 3: false};
+function giveKudos(id) {
+  const btn = document.getElementById('kudosBtn' + id);
+  const count = document.getElementById('k' + id);
+  if (kudosState[id]) {
+    kudosState[id] = false;
+    btn.classList.remove('liked');
+    count.textContent = parseInt(count.textContent) - 1;
+  } else {
+    kudosState[id] = true;
+    btn.classList.add('liked');
+    count.textContent = parseInt(count.textContent) + 1;
+    // Animate
+    btn.style.transform = 'scale(1.15)';
+    setTimeout(() => btn.style.transform = '', 200);
+  }
+}
+
+function animateStat(el) {
+  el.style.transform = 'scale(0.97)';
+  setTimeout(() => el.style.transform = '', 150);
+}
+
+function setPage(page) {
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  event.target.closest('a').classList.add('active');
+}
+
+function expandMap(id) {
+  alert('🗺️ Full map view — GPS route, segments, and elevation chart untuk aktivitas #' + id);
+}
+
+function openComments() {
+  alert('💬 Comments section — fitur ini bisa dikembangkan lebih lanjut!');
+}
+
+function showRecord() {
+  alert('📱 Fitur Record: Hubungkan GPS device atau phone Anda untuk mulai merekam aktivitas!');
+}
+</script>
+</body>
+</html>
